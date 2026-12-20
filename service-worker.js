@@ -1,5 +1,5 @@
-const CACHE='insaf-shell-v47';
-const CORE=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
+const CACHE='insaf-shell-v49';
+const CORE=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./NotoNastaliqUrdu-Regular.ttf','./NotoNastaliqUrdu-Bold.ttf'];
 const CDN=['https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2','https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js'];
 self.addEventListener('install',event=>event.waitUntil((async()=>{const c=await caches.open(CACHE);await c.addAll(CORE);await Promise.all(CDN.map(async u=>{try{const r=await fetch(u,{mode:'cors'});if(r.ok)await c.put(u,r);}catch(e){}}));await self.skipWaiting();})()));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('insaf-shell-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
