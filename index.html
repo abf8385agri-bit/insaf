@@ -1597,25 +1597,7 @@ table{font-size:12pt!important}th{font-size:13pt!important}th,td{padding:3mm 1.5
    catch(e){billStatus('بارگذاری فهرست بیل ناموفق بود: '+(e?.message||e));}
  },{once:false}));
  $('billDate').value=today;refreshBillStaff();addBillLine();
-document.addEventListener('click', function(event) {
- var button = event.target.closest('[data-report-tab]');
- if (!button) return;
 
- var group = button.closest('[data-report-tabs]');
- if (!group) return;
-
- var panelName = button.getAttribute('data-report-tab');
- var container = group.parentElement;
-
- group.querySelectorAll('[data-report-tab]').forEach(function(tab) {
-   tab.classList.toggle('active', tab === button);
- });
-
- container.querySelectorAll('[data-report-panel]').forEach(function(panel) {
-   var visible = panel.getAttribute('data-report-panel') === panelName;
-   panel.classList.toggle('hidden', !visible);
- });
-});
 })();
 </script>
 
