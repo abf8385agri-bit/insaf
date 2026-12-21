@@ -576,8 +576,49 @@ async function refreshCompleteFinancialLedger(target,allDepartments=false){
    content.innerHTML='<h4>روزهای دارای معامله در این ماه</h4>';const wrap=document.createElement('div');content.appendChild(wrap);renderTableInto(wrap,rows);
    const details=document.createElement('div');details.style.marginTop='12px';content.appendChild(details);details.innerHTML='<h4>جزئیات معاملات ماه</h4>';const rows2=tx.map(x=>({تاریخ:dateText(x.p),نوع_معامله:x.kind,مبلغ_افغانی:fmt(x.amount),نقدی_افغانی:fmt(x.cash||0),نسیه_افغانی:fmt(x.credit||0),مفاد_ناخالص_افغانی:fmt(x.profit||0),بخش:x.department||'عمومی',کارمند:x.staff||'',شماره:x.number||'',شرح:x.title||''}));const w=document.createElement('div');details.appendChild(w);renderTableInto(w,rows2);
   }else{
-const fiscalMonths=[{y:year,m:9},{y:year,m:10},{y:year,m:11},{y:year,m:12},...Array.from({length:8},(_,i)=>({y:year+1,m:i+1}))];
- };
+const fiscalMonths=[
+ {y:year,m:9},{y:year,m:10},{y:year,m:11},{y:year,m:12},
+ ...Array.from({length:8},(_,i)=>({y:year+1,m:i+1}))
+].filter(v=>v.y<now.year||(v.y===now.year&&v.m<=now.month));
+
+const monthlyTotals=fiscalMonths.map(v=>
+ sum(transactions.filter(x=>x.p.year===v.y&&x.p.month===v.m))
+);
+
+const annualFields=[
+ ['مجموع فروشات','sales'],
+ ['فروش نقدی','salesCash'],
+ ['فروش نسیه','credit'],
+ ['مفاد ناخالص','profit'],
+ ['مجموع خرید','purchases'],
+ ['پرداخت نقدی خرید','purchaseCash'],
+ ['دریافت قرض مشتریان','customerReceipts'],
+ ['پرداخت تأمین‌کنندگان','supplierPayments'],
+ ['قرض خرید','purchaseCredit'],
+ ['مصارف عمومی','expenses'],
+ ['برداشت کارمندان','withdrawals'],
+ ['پرداخت معاش','salaries'],
+ ['مفاد خالص','net'],
+ ['پول نقد باقی‌مانده','cash']
+];
+
+const annualRows=annualFields.map(([label,key])=>{
+ const row={شاخص:label};
+ fiscalMonths.forEach((v,i)=>{
+  const a=monthlyTotals[i];
+  let value=0;
+  if(key==='net') value=a.profit-a.expenses-a.salaries;
+  else if(key==='cash') value=a.salesCash+a.customerReceipts-a.purchaseCash-a.supplierPayments-a.expenses-a.withdrawals-a.salaries;
+  else value=a[key];
+  row[reportMonthNames[v.m-1]+' '+v.y]=fmt(value);
+ });
+ return row;
+});
+
+content.innerHTML='<h4>خلاصهٔ سالانهٔ معاملات</h4>';
+const annualTable=document.createElement('div');
+content.appendChild(annualTable);
+renderTableInto(annualTable,annualRows);
  function renderTableInto(el,rows){if(!rows.length){el.textContent='در این دوره معامله‌ای ثبت نشده است.';return;}const keys=Object.keys(rows[0]);el.innerHTML='<div style="overflow:auto"><table style="width:100%;border-collapse:collapse;white-space:nowrap"><thead><tr>'+keys.map(k=>'<th style="padding:7px;border-bottom:1px solid #ccd">'+escapeHtml(k)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+keys.map(k=>'<td style="padding:7px;border-bottom:1px solid #eee">'+escapeHtml(r[k]??'')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';}
  // خطای یک جدول جانبی (مثلاً پرداخت معاش) نباید کل گزارش سالانه را از بازشدن بازدارد.
  draw();
