@@ -1342,49 +1342,6 @@ document.querySelectorAll('[data-report]').forEach(b=>b.onclick=()=>{const map={
 openWithoutPassword();
 try{initDirectCreditForm();}catch(e){}
 </script>
-<script>
-/* Navigation recovery: ensure general finance and sales/profit pages open reliably */
-(function(){
-  function showPage(target){
-    var ids = ["departmentHome","workspace","staffPanel","expensesPage","generalJournalPage","generalReportsPage","customerCreditPage"];
-    ids.forEach(function(id){
-      var el=document.getElementById(id);
-      if(el){el.classList.add("hidden");el.style.display="none";}
-    });
-    var page=document.getElementById(target);
-    if(!page)return;
-    page.classList.remove("hidden");
-    page.style.display="block";
-    page.setAttribute("aria-hidden","false");
-    page.scrollIntoView({behavior:"auto",block:"start"});
-  }
-  document.addEventListener("click",function(ev){
-    var btn=ev.target.closest("#openGeneralFinance, #openGeneralReports");
-    if(!btn)return;
-    ev.preventDefault();
-    ev.stopImmediatePropagation();
-    if(btn.id==="openGeneralFinance"){
-      showPage("expensesPage");
-      try{if(typeof loadStaffFinance==="function")refreshExpenses();}catch(e){}
-      try{if(typeof refreshWithdrawals==="function")refreshWithdrawals();}catch(e){}
-    }else{
-      showPage("generalReportsPage");
-      try{if(typeof refreshSalesProfit==="function")refreshSalesProfit(true);}catch(e){}
-    }
-  },true);
-  document.addEventListener("click",function(ev){
-    var btn=ev.target.closest("#closeGeneralFinance, #closeGeneralReports");
-    if(!btn)return;
-    ev.preventDefault();
-    ev.stopImmediatePropagation();
-    var target=btn.id==="closeGeneralFinance"?"expensesPage":"generalReportsPage";
-    var page=document.getElementById(target);
-    if(page){page.classList.add("hidden");page.style.display="none";}
-    var home=document.getElementById("departmentHome");
-    if(home){home.classList.remove("hidden");home.style.display="block";home.scrollIntoView({behavior:"auto",block:"start"});}
-  },true);
-})();
-</script>
 
 
 <script>
