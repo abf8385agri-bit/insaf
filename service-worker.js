@@ -1,7 +1,7 @@
 'use strict';
 
 // پوستهٔ برنامه و کتابخانه‌های لازم را پیش از قطع اینترنت ذخیره می‌کند.
-const CACHE = 'insaf-shell-v83';
+const CACHE = 'insaf-shell-v84';
 const CORE = [
   './',
   './index.html',
